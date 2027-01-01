@@ -22,7 +22,7 @@ interface Season {
   episodes: Episode[];
 }
 
-interface Item {
+export interface Item {
   id: string;
   imdbId: string;
   title: string;
