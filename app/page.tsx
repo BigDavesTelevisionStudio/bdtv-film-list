@@ -2,9 +2,9 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
-import { ItemCard } from "@/components/ItemCard";
+import { Watchlist } from "@/components/Watchlist";
 import { Button } from "@/components/ui/button";
-import { Tv2, Send, Film, Tv, CheckCircle } from "lucide-react";
+import { Tv2, Send } from "lucide-react";
 
 async function getItems() {
   return db.item.findMany({
@@ -22,9 +22,6 @@ async function getItems() {
 
 export default async function HomePage() {
   const items = await getItems();
-  const movies = items.filter((i) => i.type === "movie");
-  const series = items.filter((i) => i.type === "series");
-  const watchedCount = items.filter((i) => i.watched).length;
 
   return (
     <div className="min-h-screen" style={{ backgroundColor: "#000" }}>
@@ -39,6 +36,12 @@ export default async function HomePage() {
               </span>
             </div>
             <div className="flex items-center gap-2">
+              <a
+                href="https://www.enjoeneer.dev/#work"
+                className="px-2 text-[13px] text-[#86868b] transition-colors hover:text-white"
+              >
+                enjoeneer.dev
+              </a>
               <Link href="/recommend">
                 <Button
                   size="sm"
@@ -92,49 +95,6 @@ export default async function HomePage() {
               Hand-picked films and series. Sorted exactly how BigDave
               intended.
             </p>
-
-            {/* Stats */}
-            <div className="mt-6 flex flex-wrap gap-2">
-              {[
-                {
-                  icon: Film,
-                  count: movies.length,
-                  label: "Films",
-                  color: "text-amber-400",
-                },
-                {
-                  icon: Tv,
-                  count: series.length,
-                  label: "Series",
-                  color: "text-blue-400",
-                },
-                ...(watchedCount > 0
-                  ? [
-                      {
-                        icon: CheckCircle,
-                        count: watchedCount,
-                        label: "Watched",
-                        color: "text-green-400",
-                      },
-                    ]
-                  : []),
-              ].map(({ icon: Icon, count, label, color }) => (
-                <div
-                  key={label}
-                  className="flex items-center gap-2 rounded-full px-3.5 py-1.5"
-                  style={{
-                    background: "rgba(255,255,255,0.05)",
-                    border: "1px solid rgba(255,255,255,0.08)",
-                  }}
-                >
-                  <Icon className={`h-3.5 w-3.5 ${color}`} />
-                  <span className="text-[13px] font-medium text-white">
-                    {count}
-                  </span>
-                  <span className="text-[13px] text-[#48484a]">{label}</span>
-                </div>
-              ))}
-            </div>
           </div>
         </div>
       </section>
@@ -166,25 +126,19 @@ export default async function HomePage() {
             </Link>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-            {items.map((item) => (
-              <ItemCard
-                key={item.id}
-                item={{
-                  ...item,
-                  watchedAt: item.watchedAt?.toISOString() ?? null,
-                  seasons: item.seasons.map((s) => ({
-                    ...s,
-                    episodes: s.episodes.map((e) => ({
-                      ...e,
-                      watchedAt: e.watchedAt?.toISOString() ?? null,
-                    })),
-                  })),
-                }}
-                isAdmin={false}
-              />
-            ))}
-          </div>
+          <Watchlist
+            items={items.map((item) => ({
+              ...item,
+              watchedAt: item.watchedAt?.toISOString() ?? null,
+              seasons: item.seasons.map((s) => ({
+                ...s,
+                episodes: s.episodes.map((e) => ({
+                  ...e,
+                  watchedAt: e.watchedAt?.toISOString() ?? null,
+                })),
+              })),
+            }))}
+          />
         )}
       </main>
 
