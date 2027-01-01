@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "eslint",
     "postinstall": "prisma generate",
-    "db:migrate": "prisma migrate deploy"
+    "db:migrate": "prisma migrate deploy",
+    "db:seed-pending": "node scripts/seed-pending.mjs",
+    "vercel-build": "next build && node scripts/seed-pending.mjs tt0804484 tt5071412 tt14688458 tt5875444 tt11280740 tt10986410"
   },
   "dependencies": {
     "@base-ui/react": "^1.3.0",
